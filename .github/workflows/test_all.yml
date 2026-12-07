@@ -53,6 +53,10 @@ jobs:
             memory_management: refc
           - ref: v2.2.14
             memory_management: orc
+          - ref: v2.4.2
+            memory_management: refc
+          - ref: v2.4.2
+            memory_management: orc
         include:
           - platform:
               os: linux
