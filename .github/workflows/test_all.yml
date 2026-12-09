@@ -53,6 +53,12 @@ jobs:
             memory_management: refc
           - ref: v2.2.14
             memory_management: orc
+          # Nim devel, built with incremental compilation (`nim ic`).
+          - ref: 029d7cd53628ca153a2d75451d086c62a32f7b8c
+            label: devel
+            version: 2.4.3
+            memory_management: orc
+            command: ic
         include:
           - platform:
               os: linux
@@ -81,7 +87,7 @@ jobs:
       run:
         shell: ${{ matrix.shell }}
 
-    name: "${{ matrix.platform.os }}-${{ matrix.platform.cpu }} (Nim ${{ matrix.nim.ref }} / ${{ matrix.platform.cc }} / ${{ matrix.nim.memory_management }})"
+    name: "${{ matrix.platform.os }}-${{ matrix.platform.cpu }} (Nim ${{ matrix.nim.label || matrix.nim.ref }} / ${{ matrix.platform.cc }} / ${{ matrix.nim.memory_management }}${{ matrix.nim.command && format(' / {0}', matrix.nim.command) || '' }})"
     runs-on: ${{ matrix.builder }}
     steps:
       - name: Checkout
@@ -122,7 +128,7 @@ jobs:
 
       - name: Setup deps
         run: |
-          NIM_VERSION="${{ matrix.nim.ref }}"
+          NIM_VERSION="${{ matrix.nim.version || matrix.nim.ref }}"
           NIM_VERSION="${NIM_VERSION#v}"
           make NIM_VERSION="$NIM_VERSION" setup
 
@@ -143,7 +149,7 @@ jobs:
           if [[ '${{ matrix.platform.cc }}' == 'clang' ]]; then
             NIMFLAGS="$NIMFLAGS --cc:clang"
           fi
-          nim c $NIMFLAGS ./tests/test_all
+          nim ${{ matrix.nim.command || 'c' }} $NIMFLAGS ./tests/test_all
 
       - name: Save build cache
         uses: actions/cache/save@v5
